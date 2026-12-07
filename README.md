@@ -15,11 +15,25 @@ This boilerplate provides Docker configuration for running Odoo 19 (default) wit
 - Uses **Docker Compose** for service management.
 - Database configuration via `.env` file.
 - Support for additional modules with the `addons` folder.
-- **PgBouncer** - Connection pooling for PostgreSQL database optimization.
+- **PgBouncer** (optional) - Connection pooling for PostgreSQL.
 
-## 🔌 PgBouncer
+## 🔌 PgBouncer (Optional)
 
 PgBouncer is a lightweight connection pooler for PostgreSQL that helps manage database connections more efficiently.
+
+By default Odoo connects **directly** to PostgreSQL and the `pgbouncer` service is not started. This is the recommended setup for a single Odoo instance: Odoo already keeps its own connection pool (`db_maxconn`), and in `session` mode PgBouncer does not reduce the number of PostgreSQL connections.
+
+### When to use PgBouncer:
+- Many Odoo instances or workers share one PostgreSQL server and the total approaches `max_connections`
+- PostgreSQL is a managed service with a low connection limit
+- You want a single endpoint so the database server can be moved or failed over without changing every Odoo configuration
+
+### Enabling PgBouncer:
+1. Set `db_host = pgbouncer` (and `db_port = 5432`) in `config/odoo.conf`.
+2. Start the stack with the `pgbouncer` profile:
+   ```sh
+   docker compose --profile pgbouncer up -d
+   ```
 
 ### Benefits of Using PgBouncer:
 - **Reduces connection overhead** - Limits the number of direct connections to PostgreSQL

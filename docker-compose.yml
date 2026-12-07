@@ -1,5 +1,7 @@
 services:
+  # opsional: hanya dijalankan dengan `docker compose --profile pgbouncer up -d`
   pgbouncer:
+    profiles: ["pgbouncer"]
     image: edoburu/pgbouncer:latest
     container_name: odoo-pgbouncer
     restart: unless-stopped
