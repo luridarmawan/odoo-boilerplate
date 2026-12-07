@@ -4,7 +4,8 @@ services:
     container_name: odoo-pgbouncer
     restart: unless-stopped
     ports:
-      - "${PGBOUNCER_PORT}:5432"
+      # hanya bisa diakses dari host; Odoo mengakses lewat network compose (pgbouncer:5432)
+      - "127.0.0.1:${PGBOUNCER_PORT}:5432"
     volumes:
       - ./pgbouncer:/etc/pgbouncer
       - ./log:/var/log/pgbouncer
@@ -18,7 +19,9 @@ services:
 
       # PgBouncer config
       VERBOSE: 0
-      POOL_MODE: transaction
+      # session: wajib untuk Odoo (bus/Discuss memakai LISTEN/NOTIFY,
+      # yang tidak berfungsi di mode transaction)
+      POOL_MODE: session
       MAX_CLIENT_CONN: 200
       DEFAULT_POOL_SIZE: 50
       AUTH_TYPE: scram-sha-256
@@ -28,7 +31,7 @@ services:
       - odoo-network
 
   odoo:
-    image: odoo:19.0
+    image: odoo:${ODOO_VERSION:-19.0}
     container_name: odoo-app
     # platform: linux/arm64
     restart: unless-stopped
@@ -37,12 +40,8 @@ services:
     ports:
       - "${ODOO_PORT}:8069"
       - "${ODOO_LONG_POLLING_PORT}:8072"
-    environment:
-      PROXY_MODE: true
-      LIST_DB: false
-      # DBFILTER: ^%h$
-      # # DBFILTER: .*
-      # OE_ALLOW_DATABASES: false
+    # proxy_mode, list_db, dbfilter diatur di config/odoo.conf
+    # (image odoo resmi tidak membaca opsi tersebut dari environment)
     volumes:
       - ./data:/var/lib/odoo
       - ./addons:/mnt/extra-addons

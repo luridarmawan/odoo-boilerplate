@@ -9,7 +9,7 @@ The main Odoo Apps include an Open Source CRM, Website Builder, eCommerce, Wareh
 Odoo Apps can be used as stand-alone applications, but they also integrate seamlessly so you get
 a full-featured <a href="https://www.odoo.com">Open Source ERP</a> when you install several Apps.
 
-This boilerplate provides Docker configuration for running Odoo 18 with PostgreSQL already installed on the host.
+This boilerplate provides Docker configuration for running Odoo 19 (default) with PostgreSQL already installed on the host. The Odoo version is set with `ODOO_VERSION` in `.env`.
 
 ## 🚀 Features
 - Uses **Docker Compose** for service management.
@@ -25,7 +25,7 @@ PgBouncer is a lightweight connection pooler for PostgreSQL that helps manage da
 - **Reduces connection overhead** - Limits the number of direct connections to PostgreSQL
 - **Improves performance** - Reuses existing connections
 - **Better scalability** - Supports more concurrent users
-- **Transaction Pooling Mode** - Optimal for Odoo
+- **Session Pooling Mode** - Required for Odoo: the bus (Discuss, live chat, realtime notifications) relies on `LISTEN/NOTIFY`, which does not work in `transaction` mode
 
 ### PgBouncer Configuration:
 Configuration files are located in the `pgbouncer/` folder:
@@ -35,7 +35,7 @@ Configuration files are located in the `pgbouncer/` folder:
 ### Environment Variables (docker-compose.yml):
 | Variable | Default Value | Description |
 |----------|---------------|-------------|
-| `POOL_MODE` | `transaction` | Pooling mode (session/transaction/statement) |
+| `POOL_MODE` | `session` | Pooling mode (session/transaction/statement) |
 | `MAX_CLIENT_CONN` | `200` | Maximum client connections |
 | `DEFAULT_POOL_SIZE` | `50` | Default pool size per database |
 | `AUTH_TYPE` | `scram-sha-256` | Authentication method |

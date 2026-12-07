@@ -9,7 +9,7 @@ The main Odoo Apps include an Open Source CRM, Website Builder, eCommerce, Wareh
 Odoo Apps can be used as stand-alone applications, but they also integrate seamlessly so you get
 a full-featured <a href="https://www.odoo.com">Open Source ERP</a> when you install several Apps.
 
-Boilerplate ini menyediakan konfigurasi Docker untuk menjalankan Odoo 18 dengan PostgreSQL yang sudah terpasang di host.
+Boilerplate ini menyediakan konfigurasi Docker untuk menjalankan Odoo 19 (default) dengan PostgreSQL yang sudah terpasang di host. Versi Odoo diatur lewat `ODOO_VERSION` di file `.env`.
 
 ## 🚀 Fitur
 - Menggunakan **Docker Compose** untuk manajemen layanan.
@@ -25,7 +25,7 @@ PgBouncer adalah connection pooler ringan untuk PostgreSQL yang membantu mengelo
 - **Mengurangi beban koneksi** - Membatasi jumlah koneksi langsung ke PostgreSQL
 - **Meningkatkan performa** - Reuse koneksi yang sudah ada
 - **Skalabilitas lebih baik** - Mendukung lebih banyak pengguna bersamaan
-- **Mode Transaction Pooling** - Optimal untuk Odoo
+- **Mode Session Pooling** - Wajib untuk Odoo: bus (Discuss, live chat, notifikasi realtime) memakai `LISTEN/NOTIFY`, yang tidak berfungsi di mode `transaction`
 
 ### Konfigurasi PgBouncer:
 File konfigurasi berada di folder `pgbouncer/`:
@@ -35,7 +35,7 @@ File konfigurasi berada di folder `pgbouncer/`:
 ### Environment Variables (docker-compose.yml):
 | Variabel | Nilai Default | Deskripsi |
 |----------|---------------|-----------|
-| `POOL_MODE` | `transaction` | Mode pooling (session/transaction/statement) |
+| `POOL_MODE` | `session` | Mode pooling (session/transaction/statement) |
 | `MAX_CLIENT_CONN` | `200` | Maksimum koneksi client |
 | `DEFAULT_POOL_SIZE` | `50` | Ukuran pool default per database |
 | `AUTH_TYPE` | `scram-sha-256` | Metode autentikasi |

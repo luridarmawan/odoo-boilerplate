@@ -15,5 +15,7 @@ db_password = your_postgres_password
 # db_name = your_database_name
 
 proxy_mode = True
+# sembunyikan Database Manager (/web/database/manager)
+list_db = False
 gevent_port = 8072
 
