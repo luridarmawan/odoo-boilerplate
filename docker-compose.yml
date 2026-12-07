@@ -3,7 +3,6 @@ services:
   pgbouncer:
     profiles: ["pgbouncer"]
     image: edoburu/pgbouncer:latest
-    container_name: odoo-pgbouncer
     restart: unless-stopped
     ports:
       # hanya bisa diakses dari host; Odoo mengakses lewat network compose (pgbouncer:5432)
@@ -13,7 +12,7 @@ services:
       # folder log terpisah dari Odoo karena UID container-nya berbeda
       - ./log/pgbouncer:/var/log/pgbouncer
     environment:
-      TZ: Asia/Jakarta
+      TZ: ${TZ:-Asia/Jakarta}
       DB_HOST: ${POSTGRES_HOSTNAME}
       DB_PORT: 5432
       DB_USER:  ${POSTGRES_USERNAME}
@@ -37,7 +36,6 @@ services:
 
   odoo:
     image: odoo:${ODOO_VERSION:-19.0}
-    container_name: odoo-app
     # platform: linux/arm64
     restart: unless-stopped
     # depends_on:

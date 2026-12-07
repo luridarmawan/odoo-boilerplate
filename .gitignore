@@ -7,3 +7,6 @@ data/*
 pgbouncer/*
 !.gitkeep
 !pgbouncer/pgbouncer.ini-example
+!config/odoo.conf.example
+docker-compose.override.yml
+requirements.txt

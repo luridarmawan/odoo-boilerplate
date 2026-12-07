@@ -49,7 +49,7 @@ Configuration files are located in the `pgbouncer/` folder:
 > [!NOTE]
 > **Docker Desktop (Windows/macOS):** `host.docker.internal` resolves to both an IPv4 and an IPv6 address inside the container. PgBouncer may try the unreachable IPv6 address first and wait `server_login_retry` seconds before retrying, which makes new connections slow. This boilerplate sets `server_login_retry = 1` to limit the delay. To avoid it completely, use the IPv4 address as `host=` in `pgbouncer/pgbouncer.ini`:
 > ```sh
-> docker exec odoo-pgbouncer grep docker.internal /etc/hosts
+> docker compose exec pgbouncer grep docker.internal /etc/hosts
 > ```
 
 ### Environment Variables (docker-compose.yml):
@@ -65,6 +65,8 @@ Configuration files are located in the `pgbouncer/` folder:
 ```
 📦 odoo-boilerplate
 ├── 📜 docker-compose.yml   # Docker Compose configuration
+├── 📜 docker-compose.override.yml.example  # Example of per-project customization
+├── 📜 Dockerfile           # Optional image with extra Python dependencies
 ├── 📜 .env.example         # Environment configuration example
 ├── 📂 addons               # Folder for additional modules
 ├── 📂 config               # Folder for Odoo configuration
@@ -82,13 +84,19 @@ Configuration files are located in the `pgbouncer/` folder:
    ```sh
    cp .env.example .env
    ```
-2. **Edit the `.env` file** according to your host database configuration.
+2. **Edit the `.env` file** according to your host database configuration. Set a unique `COMPOSE_PROJECT_NAME` if more than one stack runs on the same host.
 
 3. **Copy the Odoo configuration file**:
    ```sh
    cp config/odoo.conf.example config/odoo.conf
    ```
-4. **Edit `config/odoo.conf`** as needed (optional).
+4. **Edit `config/odoo.conf`**: set the database host, user and password.
+
+> [!WARNING]
+> Odoo refuses to start with `db_user = postgres` ("Using the database user 'postgres' is a security risk"). Create a dedicated PostgreSQL role instead:
+> ```sql
+> CREATE ROLE odoo LOGIN CREATEDB PASSWORD 'your_password';
+> ```
 
 ## 🚀 Running Odoo
 You can start Odoo in two ways:
@@ -109,6 +117,34 @@ Odoo will run at **http://localhost:8069**.
    docker compose restart odoo
    ```
 3. Login to Odoo → **Apps** → **Update Apps List** → **Search & Install Module**.
+
+## 🧩 Using This Boilerplate for a Project
+
+Keep the boilerplate and your module repositories side by side, and put everything project-specific in `docker-compose.override.yml`. Docker Compose merges it automatically with `docker-compose.yml`, so the boilerplate files stay untouched and can still be updated with `git pull`.
+
+```
+📦 my-project
+├── 📂 docker        # clone of this boilerplate
+├── 📂 my-addons     # your custom modules (own repository)
+└── 📂 third-party   # third-party modules
+```
+
+1. **Create the override file** (ignored by git) and adjust it:
+   ```sh
+   cp docker-compose.override.yml.example docker-compose.override.yml
+   ```
+2. **Module folders outside `./addons`:** mount each folder under `volumes` in the override file, then add its container path to `addons_path` in `config/odoo.conf`:
+   ```ini
+   addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons,/mnt/addons/my-addons
+   ```
+3. **Extra Python dependencies:** the `build` section in the override file builds an image from `Dockerfile`, which installs `requirements.txt` on top of `odoo:${ODOO_VERSION}`. Put `requirements.txt` in this folder, or point `context` at the module repository that contains it. If you do not need this, remove the `build` and `image` lines from the override file.
+   ```sh
+   docker compose build
+   ```
+4. **Set a unique `COMPOSE_PROJECT_NAME`** and free ports in `.env`, then start the stack:
+   ```sh
+   docker compose up -d
+   ```
 
 ## 🛑 Stopping Odoo
 ```sh
@@ -176,7 +212,7 @@ Odoo uploaded files will be stored on the host at:
 Verify that the bind mount is working correctly:
 
 ```sh
-docker exec -it odoo-app bash
+docker compose exec odoo bash
 touch /var/lib/odoo/BIND_OK
 exit
 ls data/BIND_OK

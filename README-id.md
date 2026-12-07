@@ -49,7 +49,7 @@ File konfigurasi berada di folder `pgbouncer/`:
 > [!NOTE]
 > **Docker Desktop (Windows/macOS):** di dalam container, `host.docker.internal` punya alamat IPv4 dan IPv6. PgBouncer bisa mencoba alamat IPv6 yang tidak terjangkau lebih dulu, lalu menunggu `server_login_retry` detik sebelum mencoba lagi, sehingga koneksi baru menjadi lambat. Boilerplate ini memakai `server_login_retry = 1` untuk membatasi jedanya. Untuk menghindarinya sepenuhnya, isi `host=` di `pgbouncer/pgbouncer.ini` dengan alamat IPv4:
 > ```sh
-> docker exec odoo-pgbouncer grep docker.internal /etc/hosts
+> docker compose exec pgbouncer grep docker.internal /etc/hosts
 > ```
 
 ### Environment Variables (docker-compose.yml):
@@ -65,6 +65,8 @@ File konfigurasi berada di folder `pgbouncer/`:
 ```
 📦 odoo-boilerplate
 ├── 📜 docker-compose.yml   # Konfigurasi Docker Compose
+├── 📜 docker-compose.override.yml.example  # Contoh penyesuaian per project
+├── 📜 Dockerfile           # Image opsional dengan dependensi Python tambahan
 ├── 📜 .env.example         # Contoh konfigurasi environment
 ├── 📂 addons               # Folder untuk modul tambahan
 ├── 📂 config               # Folder untuk konfigurasi Odoo
@@ -82,13 +84,19 @@ File konfigurasi berada di folder `pgbouncer/`:
    ```sh
    cp .env.example .env
    ```
-2. **Edit file `.env`** sesuai dengan konfigurasi database yang ada di host.
+2. **Edit file `.env`** sesuai dengan konfigurasi database yang ada di host. Isi `COMPOSE_PROJECT_NAME` dengan nama unik jika ada lebih dari satu stack di host yang sama.
 
 3. **Salin file konfigurasi Odoo**:
    ```sh
    cp config/odoo.conf.example config/odoo.conf
    ```
-4. **Edit file `config/odoo.conf`** sesuai kebutuhan (opsional).
+4. **Edit file `config/odoo.conf`**: isi host, user, dan password database.
+
+> [!WARNING]
+> Odoo menolak start dengan `db_user = postgres` ("Using the database user 'postgres' is a security risk"). Buat role PostgreSQL khusus:
+> ```sql
+> CREATE ROLE odoo LOGIN CREATEDB PASSWORD 'your_password';
+> ```
 
 ## 🚀 Menjalankan Odoo
 Anda dapat memulai Odoo dengan dua cara:
@@ -109,6 +117,34 @@ Odoo akan berjalan di **http://localhost:8069**.
    docker compose restart odoo
    ```
 3. Login ke Odoo → **Apps** → **Perbarui Daftar Aplikasi** → **Cari & Install Modul**.
+
+## 🧩 Memakai Boilerplate Ini untuk Sebuah Project
+
+Letakkan boilerplate dan repo modul Anda berdampingan, dan taruh semua kekhususan project di `docker-compose.override.yml`. Docker Compose menggabungkannya otomatis dengan `docker-compose.yml`, sehingga file boilerplate tidak perlu diubah dan tetap bisa diperbarui dengan `git pull`.
+
+```
+📦 my-project
+├── 📂 docker        # clone boilerplate ini
+├── 📂 my-addons     # modul custom Anda (repo tersendiri)
+└── 📂 third-party   # modul pihak ketiga
+```
+
+1. **Buat file override** (di-ignore git) lalu sesuaikan:
+   ```sh
+   cp docker-compose.override.yml.example docker-compose.override.yml
+   ```
+2. **Folder modul di luar `./addons`:** mount tiap folder di bagian `volumes` pada file override, lalu tambahkan path container-nya ke `addons_path` di `config/odoo.conf`:
+   ```ini
+   addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons,/mnt/addons/my-addons
+   ```
+3. **Dependensi Python tambahan:** bagian `build` di file override membangun image dari `Dockerfile`, yang memasang `requirements.txt` di atas `odoo:${ODOO_VERSION}`. Taruh `requirements.txt` di folder ini, atau arahkan `context` ke repo modul yang memuatnya. Jika tidak perlu, hapus baris `build` dan `image` dari file override.
+   ```sh
+   docker compose build
+   ```
+4. **Isi `COMPOSE_PROJECT_NAME` dengan nama unik** dan port yang kosong di `.env`, lalu jalankan stack:
+   ```sh
+   docker compose up -d
+   ```
 
 ## 🛑 Menghentikan Odoo
 ```sh
@@ -176,7 +212,7 @@ File upload Odoo akan tersimpan di host pada:
 Pastikan bind mount berfungsi dengan benar:
 
 ```sh
-docker exec -it odoo-app bash
+docker compose exec odoo bash
 touch /var/lib/odoo/BIND_OK
 exit
 ls data/BIND_OK
