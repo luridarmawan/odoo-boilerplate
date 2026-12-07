@@ -118,12 +118,23 @@ list_db = False
 
 ## 🔐 Permission (REQUIRED on Linux)
 
-Odoo in the container runs as UID 101. You must set the correct permissions:
+On Linux, bind-mounted folders must be owned by the user the container runs as. In the `odoo:19.0` image Odoo runs as UID 100 / GID 101, and PgBouncer runs as UID 70 / GID 70:
 
 ```sh
-sudo chown -R 101:101 data addons log
-sudo chmod -R 755 data addons log
+sudo chown -R 100:101 data addons log
+sudo chown -R 70:70 pgbouncer log/pgbouncer
+sudo chmod -R 755 data addons log pgbouncer
 ```
+
+The UID can differ between image versions. Check it whenever you change `ODOO_VERSION`:
+
+```sh
+docker run --rm --entrypoint id odoo:19.0 odoo
+docker run --rm --entrypoint id edoburu/pgbouncer:latest
+```
+
+> [!NOTE]
+> This is not needed on Docker Desktop (Windows/macOS), where bind mounts do not enforce Linux file ownership.
 
 > [!WARNING]
 > If permissions are not set correctly, you will encounter this error:

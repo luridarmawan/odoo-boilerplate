@@ -118,12 +118,23 @@ list_db = False
 
 ## 🔐 Permission (WAJIB di Linux)
 
-Odoo di container berjalan sebagai UID 101. Anda harus mengatur permission yang benar:
+Di Linux, folder yang di-bind mount harus dimiliki oleh user yang dipakai container. Pada image `odoo:19.0` Odoo berjalan sebagai UID 100 / GID 101, dan PgBouncer berjalan sebagai UID 70 / GID 70:
 
 ```sh
-sudo chown -R 101:101 data addons log
-sudo chmod -R 755 data addons log
+sudo chown -R 100:101 data addons log
+sudo chown -R 70:70 pgbouncer log/pgbouncer
+sudo chmod -R 755 data addons log pgbouncer
 ```
+
+UID bisa berbeda antar versi image. Cek ulang setiap kali mengganti `ODOO_VERSION`:
+
+```sh
+docker run --rm --entrypoint id odoo:19.0 odoo
+docker run --rm --entrypoint id edoburu/pgbouncer:latest
+```
+
+> [!NOTE]
+> Langkah ini tidak diperlukan di Docker Desktop (Windows/macOS), karena bind mount di sana tidak menerapkan kepemilikan file Linux.
 
 > [!WARNING]
 > Jika permission tidak diatur dengan benar, Anda akan mendapatkan error:

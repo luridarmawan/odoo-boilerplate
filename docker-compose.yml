@@ -8,7 +8,8 @@ services:
       - "127.0.0.1:${PGBOUNCER_PORT}:5432"
     volumes:
       - ./pgbouncer:/etc/pgbouncer
-      - ./log:/var/log/pgbouncer
+      # folder log terpisah dari Odoo karena UID container-nya berbeda
+      - ./log/pgbouncer:/var/log/pgbouncer
     environment:
       TZ: Asia/Jakarta
       DB_HOST: ${POSTGRES_HOSTNAME}
