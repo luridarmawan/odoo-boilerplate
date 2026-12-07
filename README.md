@@ -137,7 +137,7 @@ Keep the boilerplate and your module repositories side by side, and put everythi
    ```ini
    addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons,/mnt/addons/my-addons
    ```
-3. **Extra Python dependencies:** the `build` section in the override file builds an image from `Dockerfile`, which installs `requirements.txt` on top of `odoo:${ODOO_VERSION}`. Put `requirements.txt` in this folder, or point `context` at the module repository that contains it. If you do not need this, remove the `build` and `image` lines from the override file.
+3. **Extra Python dependencies:** the `build` section in the override file builds an image from `Dockerfile`, which installs `requirements.txt` on top of `odoo:${ODOO_VERSION}`. Put `requirements.txt` in this folder, or point `context` at the module repository that contains it. If you do not need this, remove the `build` and `image` lines from the override file. System packages needed during the build (for example `git` for `git+https://` entries) can be added with the `APT_PACKAGES` build argument.
    ```sh
    docker compose build
    ```
