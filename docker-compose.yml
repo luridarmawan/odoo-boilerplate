@@ -26,6 +26,8 @@ services:
       MAX_CLIENT_CONN: 200
       DEFAULT_POOL_SIZE: 50
       AUTH_TYPE: scram-sha-256
+      # jeda sebelum mencoba ulang koneksi ke Postgres yang gagal (default pgbouncer: 15 detik)
+      SERVER_LOGIN_RETRY: 1
     extra_hosts:
       - "host.docker.internal:host-gateway"
     networks:

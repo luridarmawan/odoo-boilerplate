@@ -32,6 +32,12 @@ Configuration files are located in the `pgbouncer/` folder:
 - `pgbouncer.ini` - Main PgBouncer configuration
 - `userlist.txt` - User and password list for authentication
 
+> [!NOTE]
+> **Docker Desktop (Windows/macOS):** `host.docker.internal` resolves to both an IPv4 and an IPv6 address inside the container. PgBouncer may try the unreachable IPv6 address first and wait `server_login_retry` seconds before retrying, which makes new connections slow. This boilerplate sets `server_login_retry = 1` to limit the delay. To avoid it completely, use the IPv4 address as `host=` in `pgbouncer/pgbouncer.ini`:
+> ```sh
+> docker exec odoo-pgbouncer grep docker.internal /etc/hosts
+> ```
+
 ### Environment Variables (docker-compose.yml):
 | Variable | Default Value | Description |
 |----------|---------------|-------------|
@@ -39,6 +45,7 @@ Configuration files are located in the `pgbouncer/` folder:
 | `MAX_CLIENT_CONN` | `200` | Maximum client connections |
 | `DEFAULT_POOL_SIZE` | `50` | Default pool size per database |
 | `AUTH_TYPE` | `scram-sha-256` | Authentication method |
+| `SERVER_LOGIN_RETRY` | `1` | Seconds to wait before retrying a failed server connection |
 
 ## 📂 Folder Structure
 ```

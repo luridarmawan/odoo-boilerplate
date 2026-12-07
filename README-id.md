@@ -32,6 +32,12 @@ File konfigurasi berada di folder `pgbouncer/`:
 - `pgbouncer.ini` - Konfigurasi utama PgBouncer
 - `userlist.txt` - Daftar user dan password untuk autentikasi
 
+> [!NOTE]
+> **Docker Desktop (Windows/macOS):** di dalam container, `host.docker.internal` punya alamat IPv4 dan IPv6. PgBouncer bisa mencoba alamat IPv6 yang tidak terjangkau lebih dulu, lalu menunggu `server_login_retry` detik sebelum mencoba lagi, sehingga koneksi baru menjadi lambat. Boilerplate ini memakai `server_login_retry = 1` untuk membatasi jedanya. Untuk menghindarinya sepenuhnya, isi `host=` di `pgbouncer/pgbouncer.ini` dengan alamat IPv4:
+> ```sh
+> docker exec odoo-pgbouncer grep docker.internal /etc/hosts
+> ```
+
 ### Environment Variables (docker-compose.yml):
 | Variabel | Nilai Default | Deskripsi |
 |----------|---------------|-----------|
@@ -39,6 +45,7 @@ File konfigurasi berada di folder `pgbouncer/`:
 | `MAX_CLIENT_CONN` | `200` | Maksimum koneksi client |
 | `DEFAULT_POOL_SIZE` | `50` | Ukuran pool default per database |
 | `AUTH_TYPE` | `scram-sha-256` | Metode autentikasi |
+| `SERVER_LOGIN_RETRY` | `1` | Jeda (detik) sebelum mencoba ulang koneksi server yang gagal |
 
 ## 📂 Struktur Folder
 ```
