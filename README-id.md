@@ -193,3 +193,52 @@ tar czvf odoo-data-$(date +%F).tar.gz data/
 
 **Backup Database:**
 Backup secara terpisah dari server PostgreSQL.
+
+## ♻️ Restore Database
+
+Backup Odoo (`.zip`) berisi `dump.sql`, `manifest.json`, dan folder `filestore/`. Backup bisa di-restore lewat Database Manager (`/web/database/manager`, butuh `list_db = True`) atau secara manual.
+
+> [!WARNING]
+> **PostgreSQL di Windows:** restore lewat Database Manager gagal dengan *Internal Server Error*. Odoo membuat database dengan `LC_COLLATE 'C'` sementara `LC_CTYPE` mengikuti template server, dan PostgreSQL di Windows menolak kombinasi itu:
+> ```
+> FATAL: collations with different collate and ctype values are not supported on this platform
+> ```
+> Gunakan restore manual di bawah. Percobaan yang gagal meninggalkan database kosong yang tidak bisa dipakai; hapus dulu dengan `DROP DATABASE <nama_database>;`.
+
+### Restore manual
+
+1. **Ekstrak backup** ke folder sementara:
+   ```sh
+   unzip backup.zip -d backup/
+   ```
+2. **Hentikan Odoo**, agar cron tidak berjalan di database yang baru setengah ter-restore:
+   ```sh
+   docker compose stop odoo
+   ```
+3. **Buat database** dengan collate dan ctype yang cocok, dimiliki user database Odoo (jalankan sebagai superuser PostgreSQL):
+   ```sql
+   -- PostgreSQL 17 atau lebih baru
+   CREATE DATABASE <nama_database> OWNER <user_db_odoo> TEMPLATE template0 ENCODING 'UTF8'
+     LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8' LC_COLLATE 'C' LC_CTYPE 'C';
+
+   -- PostgreSQL 16 atau lebih lama
+   CREATE DATABASE <nama_database> OWNER <user_db_odoo> TEMPLATE template0 ENCODING 'UTF8'
+     LC_COLLATE 'C' LC_CTYPE 'C';
+   ```
+4. **Muat dump** sebagai user database Odoo:
+   ```sh
+   psql -h localhost -U <user_db_odoo> -d <nama_database> -q -f backup/dump.sql
+   ```
+5. **Salin filestore** (di Linux, perbaiki kepemilikannya setelah itu, lihat [Permission](#-permission-wajib-di-linux)):
+   ```sh
+   mkdir -p data/.local/share/Odoo/filestore
+   cp -r backup/filestore data/.local/share/Odoo/filestore/<nama_database>
+   ```
+6. **Netralkan database** jika backup berasal dari production dan belum dinetralkan (menonaktifkan cron, mail server, payment provider, dll.):
+   ```sh
+   docker compose run --rm odoo odoo neutralize -d <nama_database>
+   ```
+7. **Pastikan semua modul custom** yang tercantum di `manifest.json` tersedia di `addons/`, lalu jalankan Odoo:
+   ```sh
+   docker compose up -d
+   ```

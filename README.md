@@ -193,3 +193,52 @@ tar czvf odoo-data-$(date +%F).tar.gz data/
 
 **Database Backup:**
 Backup separately from the PostgreSQL server.
+
+## ♻️ Restore Database
+
+An Odoo backup (`.zip`) contains `dump.sql`, `manifest.json` and a `filestore/` folder. It can be restored from the Database Manager (`/web/database/manager`, requires `list_db = True`) or manually.
+
+> [!WARNING]
+> **PostgreSQL on Windows:** restoring from the Database Manager fails with *Internal Server Error*. Odoo creates the database with `LC_COLLATE 'C'` while `LC_CTYPE` follows the server template, and PostgreSQL on Windows rejects that combination:
+> ```
+> FATAL: collations with different collate and ctype values are not supported on this platform
+> ```
+> Use the manual restore below. A failed attempt leaves an empty, unusable database behind; remove it first with `DROP DATABASE <database_name>;`.
+
+### Manual restore
+
+1. **Extract the backup** to a temporary folder:
+   ```sh
+   unzip backup.zip -d backup/
+   ```
+2. **Stop Odoo**, so cron jobs do not run on a half-restored database:
+   ```sh
+   docker compose stop odoo
+   ```
+3. **Create the database** with matching collate and ctype, owned by the Odoo database user (run as a PostgreSQL superuser):
+   ```sql
+   -- PostgreSQL 17 or newer
+   CREATE DATABASE <database_name> OWNER <odoo_db_user> TEMPLATE template0 ENCODING 'UTF8'
+     LOCALE_PROVIDER builtin BUILTIN_LOCALE 'C.UTF-8' LC_COLLATE 'C' LC_CTYPE 'C';
+
+   -- PostgreSQL 16 or older
+   CREATE DATABASE <database_name> OWNER <odoo_db_user> TEMPLATE template0 ENCODING 'UTF8'
+     LC_COLLATE 'C' LC_CTYPE 'C';
+   ```
+4. **Load the dump** as the Odoo database user:
+   ```sh
+   psql -h localhost -U <odoo_db_user> -d <database_name> -q -f backup/dump.sql
+   ```
+5. **Copy the filestore** (on Linux, fix the ownership afterwards, see [Permission](#-permission-required-on-linux)):
+   ```sh
+   mkdir -p data/.local/share/Odoo/filestore
+   cp -r backup/filestore data/.local/share/Odoo/filestore/<database_name>
+   ```
+6. **Neutralize the database** if the backup comes from production and has not been neutralized yet (disables crons, mail servers, payment providers, etc.):
+   ```sh
+   docker compose run --rm odoo odoo neutralize -d <database_name>
+   ```
+7. **Make sure every custom module** listed in `manifest.json` is available in `addons/`, then start Odoo:
+   ```sh
+   docker compose up -d
+   ```
