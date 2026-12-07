@@ -137,7 +137,7 @@ Letakkan boilerplate dan repo modul Anda berdampingan, dan taruh semua kekhususa
    ```ini
    addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons,/mnt/addons/my-addons
    ```
-3. **Dependensi Python tambahan:** bagian `build` di file override membangun image dari `Dockerfile`, yang memasang `requirements.txt` di atas `odoo:${ODOO_VERSION}`. Taruh `requirements.txt` di folder ini, atau arahkan `context` ke repo modul yang memuatnya. Jika tidak perlu, hapus baris `build` dan `image` dari file override.
+3. **Dependensi Python tambahan:** bagian `build` di file override membangun image dari `Dockerfile`, yang memasang `requirements.txt` di atas `odoo:${ODOO_VERSION}`. Taruh `requirements.txt` di folder ini, atau arahkan `context` ke repo modul yang memuatnya. Jika tidak perlu, hapus baris `build` dan `image` dari file override. Paket sistem yang dibutuhkan saat build (misalnya `git` untuk entri `git+https://`) bisa ditambahkan lewat argumen build `APT_PACKAGES`.
    ```sh
    docker compose build
    ```

@@ -15,6 +15,8 @@ services:
       # dockerfile: ../docker/Dockerfile
       args:
         ODOO_VERSION: ${ODOO_VERSION:-19.0}
+        # extra system packages, e.g. git for `git+https://` entries in requirements.txt
+        # APT_PACKAGES: "git"
     image: ${COMPOSE_PROJECT_NAME:-odoo}-odoo:${ODOO_VERSION:-19.0}
 
     # --- Module folders outside ./addons ---
