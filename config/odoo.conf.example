@@ -16,6 +16,9 @@ db_password = your_postgres_password
 
 # db_name = your_database_name
 
+# required since Odoo 20: http_interface defaults to 127.0.0.1 there,
+# which makes the ports published by Docker unreachable from the host
+http_interface = 0.0.0.0
 proxy_mode = True
 # hide the Database Manager (/web/database/manager)
 list_db = False
