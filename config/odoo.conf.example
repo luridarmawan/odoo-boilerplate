@@ -6,9 +6,9 @@ log_level = debug
 addons_path = /usr/lib/python3/dist-packages/odoo/addons,/mnt/extra-addons
 admin_passwd = your_superadmin_password
 
-# host server postgres anda (default: koneksi langsung, mis. host.docker.internal).
-# jika ingin menggunakan pgbouncer (opsional, lihat README), isi db_host dengan "pgbouncer"
-# dan jalankan dengan: docker compose --profile pgbouncer up -d
+# your postgres server host (default: direct connection, e.g. host.docker.internal).
+# to use pgbouncer (optional, see README), set db_host to "pgbouncer"
+# and start with: docker compose --profile pgbouncer up -d
 db_host = your_postgres_server
 db_port = 5432
 db_user = your_postgres_username
@@ -17,7 +17,7 @@ db_password = your_postgres_password
 # db_name = your_database_name
 
 proxy_mode = True
-# sembunyikan Database Manager (/web/database/manager)
+# hide the Database Manager (/web/database/manager)
 list_db = False
 gevent_port = 8072
 
