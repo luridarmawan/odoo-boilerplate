@@ -1,0 +1,24 @@
+# Contoh penyesuaian per project.
+# Salin menjadi docker-compose.override.yml (di-ignore git); Docker Compose
+# menggabungkannya otomatis dengan docker-compose.yml, sehingga file boilerplate
+# tidak perlu diubah dan tetap bisa di-`git pull`.
+services:
+  odoo:
+    # --- Dependensi Python tambahan (requirements.txt) ---
+    # Membangun image turunan dari Dockerfile. `context` adalah folder yang
+    # berisi requirements.txt; bisa folder ini (.) atau repo modul project.
+    build:
+      context: .
+      dockerfile: Dockerfile
+      # jika context bukan folder ini, tulis path Dockerfile relatif terhadap file ini:
+      # context: ../my-addons
+      # dockerfile: ../docker/Dockerfile
+      args:
+        ODOO_VERSION: ${ODOO_VERSION:-19.0}
+    image: ${COMPOSE_PROJECT_NAME:-odoo}-odoo:${ODOO_VERSION:-19.0}
+
+    # --- Folder modul di luar ./addons ---
+    # Tambahkan juga tiap path di sisi kanan ke addons_path pada config/odoo.conf.
+    volumes:
+      - ../my-addons:/mnt/addons/my-addons
+      # - ../third-party:/mnt/addons/third-party
